@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECAP Mock API — Master Excel Manager</title>
+  <link rel="stylesheet" href="/stylesheets/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>ECAP Mock API <span class="badge">LMS Module</span></h1>
+        <p class="subtitle">Upload one Master Excel sheet to serve all 6 LMS mock endpoints across your local network.</p>
+      </div>
+      <div class="lan-box" id="lanBox">
+        <span class="lan-label">Network Access URL</span>
+        <div id="lanUrls" class="lan-urls">Loading...</div>
+      </div>
+    </header>
+
+    <section class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <span class="stat-label">Total Rows</span>
+        <strong class="stat-value" id="statRows">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Programs</span>
+        <strong class="stat-value" id="statPrograms">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Branches</span>
+        <strong class="stat-value" id="statBranches">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Courses</span>
+        <strong class="stat-value" id="statCourses">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Students</span>
+        <strong class="stat-value" id="statStudents">-</strong>
+      </div>
+    </section>
+
+    <div id="statusMeta" class="meta-bar">Loading dataset status...</div>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>1. Master Excel Data</h2>
+        <p class="card-desc">
+          Export the current Excel dataset, edit or add student course-faculty rows, and upload it on the right.
+        </p>
+        <div class="columns-pill-wrap" id="columnsList"></div>
+        <div class="btn-row">
+          <a href="/api/export" class="btn btn-primary" download>Export Current Data (.xlsx)</a>
+          <button type="button" id="resetSeedBtn" class="btn btn-ghost">Reset to Seed Data</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Upload Master Excel</h2>
+        <p class="card-desc">
+          Supports <code>.xlsx</code>, <code>.xls</code>, and <code>.csv</code>. Uploading replaces the active mock API dataset immediately.
+        </p>
+        <form id="uploadForm">
+          <label class="dropzone" id="dropzone" for="fileInput">
+            <input type="file" id="fileInput" name="file" accept=".xlsx,.xls,.csv" hidden />
+            <span class="dropzone-title" id="fileLabel">Click to choose an Excel/CSV file, or drag &amp; drop here</span>
+            <span class="dropzone-hint">Max size: 10 MB</span>
+          </label>
+          <div class="btn-row">
+            <button type="submit" id="uploadBtn" class="btn btn-primary">Upload &amp; Update APIs</button>
+          </div>
+        </form>
+        <div id="uploadAlert" class="alert hidden" role="status"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tester-header">
+        <div>
+          <h2>3. Test the 6 LMS Endpoints</h2>
+          <p class="card-desc">Adjust the query filters and click any endpoint to inspect its live JSON output.</p>
+        </div>
+        <div class="filter-bar">
+          <label>
+            <span>program</span>
+            <input type="text" id="filterProgram" value="B.Tech" placeholder="e.g. B.Tech" />
+          </label>
+          <label>
+            <span>branch</span>
+            <input type="text" id="filterBranch" value="CSE" placeholder="e.g. CSE" />
+          </label>
+          <label>
+            <span>semester</span>
+            <input type="text" id="filterSemester" value="1" placeholder="e.g. 1" />
+          </label>
+          <label>
+            <span>courseCode</span>
+            <input type="text" id="filterCourseCode" value="2501MA01" placeholder="e.g. 2501MA01" />
+          </label>
+          <label>
+            <span>facultyEmpId</span>
+            <input type="text" id="filterFacultyEmpId" value="4055" placeholder="e.g. 4055" />
+          </label>
+        </div>
+      </div>
+
+      <div class="endpoints-list">
+        <div class="endpoint-row">
+          <span class="method">GET</span>
+          <code class="endpoint-path">/programs</code>
+          <span class="endpoint-desc">All distinct programs</span>
+          <button type="button" class="btn btn-small test-btn" data-endpoint="programs">Test</button>
+        </div>
+        <div class="endpoint-row">
+          <span class="method">GET</span>
+          <code class="endpoint-path">/branches?program=</code>
+          <span class="endpoint-desc">Branches under selected program</span>
+          <button type="button" class="btn btn-small test-btn" data-endpoint="branches">Test</button>
+        </div>
+        <div class="endpoint-row">
+          <span class="method">GET</span>
+          <code class="endpoint-path">/active-semesters?program=&amp;branch=</code>
+          <span class="endpoint-desc">Active semesters for program &amp; branch</span>
+          <button type="button" class="btn btn-small test-btn" data-endpoint="active-semesters">Test</button>
+        </div>
+        <div class="endpoint-row">
+          <span class="method">GET</span>
+          <code class="endpoint-path">/courses?program=&amp;branch=&amp;semester=</code>
+          <span class="endpoint-desc">Courses (omitted params act as wildcard)</span>
+          <button type="button" class="btn btn-small test-btn" data-endpoint="courses">Test</button>
+        </div>
+        <div class="endpoint-row">
+          <span class="method">GET</span>
+          <code class="endpoint-path">/timetableselection?program=&amp;branch=&amp;semester=</code>
+          <span class="endpoint-desc">Students with enrolled courses &amp; faculty</span>
+          <button type="button" class="btn btn-small test-btn" data-endpoint="timetableselection">Test</button>
+        </div>
+        <div class="endpoint-row">
+          <span class="method">GET</span>
+          <code class="endpoint-path">/attendance?program=&amp;branch=&amp;semester=&amp;courseCode=&amp;facultyEmpId=</code>
+          <span class="endpoint-desc">Faculty-wise student attendance report</span>
+          <button type="button" class="btn btn-small test-btn" data-endpoint="attendance">Test</button>
+        </div>
+      </div>
+
+      <div class="response-panel">
+        <div class="response-meta">
+          <span id="responseUrl">Click "Test" on any endpoint above to view JSON output</span>
+          <span id="responseStatus" class="status-pill hidden"></span>
+        </div>
+        <pre id="responseBody">{}</pre>
+      </div>
+    </section>
+  </div>
+
+  <script src="/javascripts/main.js"></script>
+</body>
+</html>
