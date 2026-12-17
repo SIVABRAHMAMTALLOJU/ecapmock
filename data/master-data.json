@@ -2731,23 +2731,65 @@
       "classesAttended": 39
     },
     {
-      "program": "M.Tech",
-      "branch": "EEE",
-      "semester": 2,
+      "program": "B.Tech",
+      "branch": "ECE",
+      "semester": 1,
       "rollNo": "26M11EE444",
       "studentName": "TALLOJU SIVABRAHMAM",
-      "courseCode": "250CA44",
-      "courseName": "Ai",
-      "facultyEmpId": "6501",
-      "facultyName": "TSB",
+      "courseCode": "2501UC08",
+      "courseName": "Universal Human Values",
+      "facultyEmpId": "4939",
+      "facultyName": "DR. CHOKKAREDDY RAJASEKHAR REDDY",
       "asOn": "2026-12-04",
       "classesConducted": 40,
-      "classesAttended": 40
+      "classesAttended": 37
+    },
+    {
+      "program": "B.Tech",
+      "branch": "ECE",
+      "semester": 1,
+      "rollNo": "26M11EE444",
+      "studentName": "TALLOJU SIVABRAHMAM",
+      "courseCode": "2501CH02",
+      "courseName": "Applied Chemistry",
+      "facultyEmpId": "4939",
+      "facultyName": "DR. CHOKKAREDDY RAJASEKHAR REDDY",
+      "asOn": "2026-12-04",
+      "classesConducted": 40,
+      "classesAttended": 35
+    },
+    {
+      "program": "B.Tech",
+      "branch": "ECE",
+      "semester": 1,
+      "rollNo": "26M11EE443",
+      "studentName": "BADRI",
+      "courseCode": "2501UC08",
+      "courseName": "Universal Human Values",
+      "facultyEmpId": "4939",
+      "facultyName": "DR. CHOKKAREDDY RAJASEKHAR REDDY",
+      "asOn": "2026-12-04",
+      "classesConducted": 40,
+      "classesAttended": 26
+    },
+    {
+      "program": "B.Tech",
+      "branch": "ECE",
+      "semester": 1,
+      "rollNo": "26M11EE443",
+      "studentName": "BADRI",
+      "courseCode": "2501CH02",
+      "courseName": "Applied Chemistry",
+      "facultyEmpId": "4939",
+      "facultyName": "DR. CHOKKAREDDY RAJASEKHAR REDDY",
+      "asOn": "2026-12-04",
+      "classesConducted": 40,
+      "classesAttended": 30
     }
   ],
   "meta": {
-    "fileName": "ecap-master-current (2).xlsx",
+    "fileName": "ecap-master-current (8).xlsx",
     "source": "upload",
-    "updatedAt": "2026-12-04T05:58:02.800Z"
+    "updatedAt": "2026-12-05T11:01:58.273Z"
   }
 }
