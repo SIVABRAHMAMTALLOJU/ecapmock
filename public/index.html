@@ -1,19 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ECAP Mock API — Master Excel Manager</title>
   <link rel="stylesheet" href="/stylesheets/style.css" />
 </head>
+
 <body>
   <div class="container">
     <header class="header">
       <div>
-        <h1>ECAP Mock API <span class="badge">LMS Module</span></h1>
-        <p class="subtitle">Upload one Master Excel sheet to serve all 6 LMS mock endpoints across your local network.</p>
+        <h1>ECAP Mock API sivas <span class="badge">LMS Module</span></h1>
+        <p class="subtitle">Upload one Master Excel sheet to serve all 6 LMS mock endpoints across your local network.
+        </p>
       </div>
-      <div class="lan-box" id="lanBox">
+      <div class="lan-box" id="lanBox">S
         <span class="lan-label">Network Access URL</span>
         <div id="lanUrls" class="lan-urls">Loading...</div>
       </div>
@@ -60,12 +63,14 @@
       <div class="card">
         <h2>2. Upload Master Excel</h2>
         <p class="card-desc">
-          Supports <code>.xlsx</code>, <code>.xls</code>, and <code>.csv</code>. Uploading replaces the active mock API dataset immediately.
+          Supports <code>.xlsx</code>, <code>.xls</code>, and <code>.csv</code>. Uploading replaces the active mock API
+          dataset immediately.
         </p>
         <form id="uploadForm">
           <label class="dropzone" id="dropzone" for="fileInput">
             <input type="file" id="fileInput" name="file" accept=".xlsx,.xls,.csv" hidden />
-            <span class="dropzone-title" id="fileLabel">Click to choose an Excel/CSV file, or drag &amp; drop here</span>
+            <span class="dropzone-title" id="fileLabel">Click to choose an Excel/CSV file, or drag &amp; drop
+              here</span>
             <span class="dropzone-hint">Max size: 10 MB</span>
           </label>
           <div class="btn-row">
@@ -139,7 +144,8 @@
         </div>
         <div class="endpoint-row">
           <span class="method">GET</span>
-          <code class="endpoint-path">/attendance?program=&amp;branch=&amp;semester=&amp;courseCode=&amp;facultyEmpId=</code>
+          <code
+            class="endpoint-path">/attendance?program=&amp;branch=&amp;semester=&amp;courseCode=&amp;facultyEmpId=</code>
           <span class="endpoint-desc">Faculty-wise student attendance report</span>
           <button type="button" class="btn btn-small test-btn" data-endpoint="attendance">Test</button>
         </div>
@@ -157,4 +163,5 @@
 
   <script src="/javascripts/main.js"></script>
 </body>
+
 </html>
