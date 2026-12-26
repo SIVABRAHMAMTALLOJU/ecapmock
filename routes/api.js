@@ -54,17 +54,24 @@ router.get('/courses', (req, res) => {
   res.json(excelStore.getCourses(program, branch, semester));
 });
 
-// 5. GET /timetableselection?program=&branch=&semester=
+// 5. GET /timetableselection?program=&branch=&semester=&ecapStudentId=
 router.get('/timetableselection', (req, res) => {
-  const { program, branch, semester } = req.query;
-  res.json(excelStore.getTimetableSelection(program, branch, semester));
+  const { program, branch, semester, ecapStudentId } = req.query;
+  res.json(excelStore.getTimetableSelection(program, branch, semester, ecapStudentId));
 });
 
-// 6. GET /attendance?program=&branch=&semester=&courseCode=&facultyEmpId=
+// 6. GET /attendance?program=&branch=&semester=&courseCode=&facultyEmpId=&ecapStudentId=
 router.get('/attendance', (req, res) => {
-  const { program, branch, semester, courseCode, facultyEmpId } = req.query;
+  const { program, branch, semester, courseCode, facultyEmpId, ecapStudentId } = req.query;
   res.json(
-    excelStore.getAttendance(program, branch, semester, courseCode, facultyEmpId)
+    excelStore.getAttendance(
+      program,
+      branch,
+      semester,
+      courseCode,
+      facultyEmpId,
+      ecapStudentId
+    )
   );
 });
 

@@ -20,6 +20,7 @@ const filterBranch = document.getElementById('filterBranch');
 const filterSemester = document.getElementById('filterSemester');
 const filterCourseCode = document.getElementById('filterCourseCode');
 const filterFacultyEmpId = document.getElementById('filterFacultyEmpId');
+const filterEcapStudentId = document.getElementById('filterEcapStudentId');
 const responseUrlEl = document.getElementById('responseUrl');
 const responseStatusEl = document.getElementById('responseStatus');
 const responseBodyEl = document.getElementById('responseBody');
@@ -169,6 +170,7 @@ function buildEndpointUrl(endpoint) {
   const semester = filterSemester.value.trim();
   const courseCode = filterCourseCode.value.trim();
   const facultyEmpId = filterFacultyEmpId.value.trim();
+  const ecapStudentId = filterEcapStudentId.value.trim();
 
   if (endpoint === 'programs') {
     return '/programs';
@@ -184,12 +186,20 @@ function buildEndpointUrl(endpoint) {
     const qs = params.toString();
     return qs ? `/active-semesters?${qs}` : '/active-semesters';
   }
-  if (endpoint === 'courses' || endpoint === 'timetableselection') {
+  if (endpoint === 'courses') {
     if (program) params.set('program', program);
     if (branch) params.set('branch', branch);
     if (semester) params.set('semester', semester);
     const qs = params.toString();
-    return qs ? `/${endpoint}?${qs}` : `/${endpoint}`;
+    return qs ? `/courses?${qs}` : '/courses';
+  }
+  if (endpoint === 'timetableselection') {
+    if (program) params.set('program', program);
+    if (branch) params.set('branch', branch);
+    if (semester) params.set('semester', semester);
+    if (ecapStudentId) params.set('ecapStudentId', ecapStudentId);
+    const qs = params.toString();
+    return qs ? `/timetableselection?${qs}` : '/timetableselection';
   }
   if (endpoint === 'attendance') {
     if (program) params.set('program', program);
@@ -197,6 +207,7 @@ function buildEndpointUrl(endpoint) {
     if (semester) params.set('semester', semester);
     if (courseCode) params.set('courseCode', courseCode);
     if (facultyEmpId) params.set('facultyEmpId', facultyEmpId);
+    if (ecapStudentId) params.set('ecapStudentId', ecapStudentId);
     const qs = params.toString();
     return qs ? `/attendance?${qs}` : '/attendance';
   }

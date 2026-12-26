@@ -108,6 +108,10 @@
             <span>facultyEmpId</span>
             <input type="text" id="filterFacultyEmpId" value="4055" placeholder="e.g. 4055" />
           </label>
+          <label>
+            <span>ecapStudentId</span>
+            <input type="text" id="filterEcapStudentId" value="" placeholder="e.g. ECAP1001" />
+          </label>
         </div>
       </div>
 
@@ -138,14 +142,14 @@
         </div>
         <div class="endpoint-row">
           <span class="method">GET</span>
-          <code class="endpoint-path">/timetableselection?program=&amp;branch=&amp;semester=</code>
+          <code class="endpoint-path">/timetableselection?program=&amp;branch=&amp;semester=&amp;ecapStudentId=</code>
           <span class="endpoint-desc">Students with enrolled courses &amp; faculty</span>
           <button type="button" class="btn btn-small test-btn" data-endpoint="timetableselection">Test</button>
         </div>
         <div class="endpoint-row">
           <span class="method">GET</span>
           <code
-            class="endpoint-path">/attendance?program=&amp;branch=&amp;semester=&amp;courseCode=&amp;facultyEmpId=</code>
+            class="endpoint-path">/attendance?program=&amp;branch=&amp;semester=&amp;courseCode=&amp;facultyEmpId=&amp;ecapStudentId=</code>
           <span class="endpoint-desc">Faculty-wise student attendance report</span>
           <button type="button" class="btn btn-small test-btn" data-endpoint="attendance">Test</button>
         </div>

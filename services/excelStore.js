@@ -18,8 +18,22 @@ const REQUIRED_COLUMNS = [
   'facultyName',
 ];
 
-const OPTIONAL_COLUMNS = ['asOn', 'classesConducted', 'classesAttended'];
-const ALL_COLUMNS = [...REQUIRED_COLUMNS, ...OPTIONAL_COLUMNS];
+const OPTIONAL_COLUMNS = ['ecapStudentId', 'asOn', 'classesConducted', 'classesAttended'];
+const ALL_COLUMNS = [
+  'program',
+  'branch',
+  'semester',
+  'ecapStudentId',
+  'rollNo',
+  'studentName',
+  'courseCode',
+  'courseName',
+  'facultyEmpId',
+  'facultyName',
+  'asOn',
+  'classesConducted',
+  'classesAttended',
+];
 
 const HEADER_ALIAS_MAP = ALL_COLUMNS.reduce((acc, col) => {
   acc[col.toLowerCase()] = col;
@@ -107,6 +121,39 @@ function uniqueSortedValues(values) {
   });
 }
 
+function assignMissingEcapStudentIds(rows) {
+  const rollToId = new Map();
+  let nextNum = 1001;
+
+  for (const row of rows) {
+    const rollKey = cleanText(row.rollNo).toLowerCase();
+    const existing = cleanText(row.ecapStudentId);
+    if (existing && !rollToId.has(rollKey)) {
+      rollToId.set(rollKey, existing);
+      const match = /^ECAP(\d+)$/i.exec(existing);
+      if (match) {
+        nextNum = Math.max(nextNum, Number(match[1]) + 1);
+      }
+    }
+  }
+
+  const uniqueRolls = uniqueSortedValues(
+    rows.map((row) => cleanText(row.rollNo)).filter(Boolean)
+  );
+  for (const roll of uniqueRolls) {
+    const rollKey = roll.toLowerCase();
+    if (!rollToId.has(rollKey)) {
+      rollToId.set(rollKey, `ECAP${nextNum}`);
+      nextNum += 1;
+    }
+  }
+
+  return rows.map((row) => ({
+    ...row,
+    ecapStudentId: cleanText(row.ecapStudentId) || rollToId.get(cleanText(row.rollNo).toLowerCase()) || '',
+  }));
+}
+
 function parseBufferToRows(buffer) {
   const workbook = XLSX.read(buffer, { type: 'buffer' });
   const firstSheetName = workbook.SheetNames[0];
@@ -181,7 +228,7 @@ function parseBufferToRows(buffer) {
     throw new Error('No valid data rows found below the header row.');
   }
 
-  return rows;
+  return assignMissingEcapStudentIds(rows);
 }
 
 let state = {
@@ -210,14 +257,23 @@ function initStore() {
         if (saved.meta?.source === 'seed' && !hasAttendanceFields) {
           return resetToSeed();
         }
-        if (!hasAttendanceFields) {
-          saved.rows = saved.rows.map((row) => ({
-            ...row,
-            asOn: row.asOn || DEFAULT_AS_ON,
-            classesConducted: row.classesConducted ?? DEFAULT_CLASSES_CONDUCTED,
-            classesAttended:
-              row.classesAttended ?? computeDefaultAttended(row.rollNo, row.courseCode),
-          }));
+        const hasEcapStudentId = Object.prototype.hasOwnProperty.call(
+          saved.rows[0],
+          'ecapStudentId'
+        );
+        if (!hasAttendanceFields || !hasEcapStudentId) {
+          saved.rows = assignMissingEcapStudentIds(
+            saved.rows.map((row) => ({
+              ...row,
+              asOn: row.asOn || DEFAULT_AS_ON,
+              classesConducted: row.classesConducted ?? DEFAULT_CLASSES_CONDUCTED,
+              classesAttended:
+                row.classesAttended ?? computeDefaultAttended(row.rollNo, row.courseCode),
+            }))
+          );
+          state = saved;
+          persistState();
+          return state;
         }
         state = saved;
         return state;
@@ -272,6 +328,7 @@ function buildWorkbookBuffer(rows) {
     { wch: 12 }, // program
     { wch: 10 }, // branch
     { wch: 10 }, // semester
+    { wch: 15 }, // ecapStudentId
     { wch: 15 }, // rollNo
     { wch: 34 }, // studentName
     { wch: 14 }, // courseCode
@@ -297,12 +354,13 @@ function buildExportBuffer() {
   return buildWorkbookBuffer(state.rows);
 }
 
-function filterRows({ program, branch, semester, courseCode, facultyEmpId }) {
+function filterRows({ program, branch, semester, courseCode, facultyEmpId, ecapStudentId }) {
   const progFilter = normalizeFilter(program);
   const branchFilter = normalizeFilter(branch);
   const semFilter = normalizeFilter(semester);
   const courseFilter = normalizeFilter(courseCode);
   const facultyFilter = normalizeFilter(facultyEmpId);
+  const studentFilter = normalizeFilter(ecapStudentId);
 
   return state.rows.filter(
     (row) =>
@@ -310,7 +368,8 @@ function filterRows({ program, branch, semester, courseCode, facultyEmpId }) {
       matchesField(row.branch, branchFilter) &&
       matchesField(row.semester, semFilter) &&
       matchesField(row.courseCode, courseFilter) &&
-      matchesField(row.facultyEmpId, facultyFilter)
+      matchesField(row.facultyEmpId, facultyFilter) &&
+      matchesField(row.ecapStudentId, studentFilter)
   );
 }
 
@@ -372,14 +431,15 @@ function getCourses(program, branch, semester) {
   };
 }
 
-function getTimetableSelection(program, branch, semester) {
-  const matched = filterRows({ program, branch, semester });
+function getTimetableSelection(program, branch, semester, ecapStudentId) {
+  const matched = filterRows({ program, branch, semester, ecapStudentId });
   const studentMap = new Map();
 
   for (const row of matched) {
     const studentKey = `${row.program.toLowerCase()}::${row.branch.toLowerCase()}::${String(row.semester).toLowerCase()}::${row.rollNo.toLowerCase()}`;
     if (!studentMap.has(studentKey)) {
       studentMap.set(studentKey, {
+        ecapStudentId: row.ecapStudentId,
         rollNo: row.rollNo,
         studentName: row.studentName,
         courses: [],
@@ -424,8 +484,8 @@ function resolveAttendanceField(matchedRows, field, rawFilter, fallbackParser) {
   return distinct.length === 1 ? distinct[0] : null;
 }
 
-function getAttendance(program, branch, semester, courseCode, facultyEmpId) {
-  const matched = filterRows({ program, branch, semester, courseCode, facultyEmpId });
+function getAttendance(program, branch, semester, courseCode, facultyEmpId, ecapStudentId) {
+  const matched = filterRows({ program, branch, semester, courseCode, facultyEmpId, ecapStudentId });
   const asOn = matched.length > 0 ? matched[0].asOn || DEFAULT_AS_ON : null;
   const classesConducted =
     matched.length > 0 ? Number(matched[0].classesConducted ?? 0) : 0;
@@ -440,6 +500,7 @@ function getAttendance(program, branch, semester, courseCode, facultyEmpId) {
         conducted > 0 ? Number(((attended / conducted) * 100).toFixed(2)) : 0;
 
       studentMap.set(key, {
+        ecapStudentId: row.ecapStudentId,
         rollNo: row.rollNo,
         classesAttended: attended,
         percentage,
